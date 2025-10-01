@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BK-Connect - Aplikasi Konseling Siswa (Lokal)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .content-page { display: none; }
+        .content-page.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Container Utama Aplikasi -->
+    <div id="app-container" class="max-w-7xl mx-auto h-screen flex flex-col md:flex-row">
+
+        <!-- Konten Aplikasi Utama -->
+        <div id="main-app" class="page active w-full h-full flex flex-col md:flex-row">
+            <nav id="sidebar" class="w-full md:w-64 bg-white md:border-r p-4 flex flex-row md:flex-col justify-around md:justify-start shadow-md md:shadow-none order-last md:order-first">
+                <div class="hidden md:block mb-6 text-center">
+                    <h1 class="text-2xl font-bold text-blue-600">BK-Connect</h1>
+                    <p id="user-role" class="text-sm text-gray-500 capitalize">Penyimpanan Lokal</p>
+                </div>
+                <ul id="sidebar-menu" class="flex flex-row md:flex-col space-x-2 md:space-x-0 md:space-y-2 w-full justify-around md:justify-start">
+                    <!-- Menu akan di-generate oleh JS -->
+                </ul>
+                <div class="mt-auto hidden md:block">
+                    <div class="p-3 border-t">
+                        <p id="user-name" class="font-semibold">Pengguna Lokal</p>
+                        <p id="user-email" class="text-sm text-gray-500">user@local.dev</p>
+                    </div>
+                    <div class="p-2">
+                        <select id="language-switcher" class="w-full p-2 border rounded-lg bg-white text-sm">
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+                <!-- Halaman Dashboard Siswa -->
+                <div id="dashboard-page" class="content-page active">
+                    <h2 class="text-3xl font-bold mb-6" data-lang="menu_dashboard">Dashboard</h2>
+                    <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-6 rounded-md" role="alert">
+                        <p class="font-bold">Mode Penyimpanan Lokal</p>
+                        <p>Data Anda disimpan di browser ini. Data akan hilang jika cache browser dibersihkan.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="font-semibold text-lg mb-2">Janji Temu Saya</h3>
+                            <div id="upcoming-appointments" class="space-y-2"></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-md">
+                            <h3 class="font-semibold text-lg mb-2">Riwayat Laporan Saya</h3>
+                            <div id="my-reports" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Halaman Daftar Guru BK -->
+                <div id="counselors-page" class="content-page">
+                    <h2 class="text-3xl font-bold mb-6" data-lang="menu_counselors">Guru BK</h2>
+                    <div id="counselor-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Data Guru BK Statis -->
+                    </div>
+                </div>
+
+                <!-- Halaman Detail Guru & Janji Temu -->
+                <div id="counselor-detail-page" class="content-page">
+                    <button class="back-to-counselors mb-4 text-blue-600 hover:underline"><i class="fas fa-arrow-left mr-2"></i>Kembali ke Daftar Guru</button>
+                    <div id="counselor-profile" class="bg-white p-8 rounded-xl shadow-md">
+                        <!-- Detail profil guru akan dimuat di sini -->
+                    </div>
+                    <div class="mt-6 bg-white p-8 rounded-xl shadow-md">
+                        <h3 class="text-xl font-bold mb-4">Buat Janji Temu</h3>
+                        <form id="appointment-form">
+                            <input type="hidden" id="appointment-counselor-name">
+                            <input type="date" id="appointment-date" class="w-full p-3 mb-4 border rounded-lg" required>
+                            <textarea id="appointment-topic" placeholder="Topik singkat yang ingin dibahas..." class="w-full p-3 mb-4 border rounded-lg" rows="3" required></textarea>
+                            <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700">Simpan Janji Temu</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Halaman Chat Privat -->
+                <div id="chat-page" class="content-page">
+                    <h2 class="text-3xl font-bold mb-6" data-lang="menu_chat">Chat Privat</h2>
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                        <i class="fas fa-comments text-4xl text-gray-300 mb-4"></i>
+                        <h3 class="font-semibold text-lg">Fitur Dinonaktifkan</h3>
+                        <p class="text-gray-500">Fitur chat memerlukan koneksi database online.</p>
+                    </div>
+                </div>
+                
+                <!-- Halaman Materi Motivasi -->
+                <div id="motivation-page" class="content-page">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold" data-lang="menu_motivation">Materi Motivasi</h2>
+                        <button id="add-motivation-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700">+ <span data-lang="motivation_add_button">Tambah Materi</span></button>
+                    </div>
+                    <div id="motivation-list" class="space-y-6"></div>
+                </div>
+                
+                <!-- Halaman Laporan Siswa -->
+                <div id="report-page" class="content-page">
+                     <h2 class="text-3xl font-bold mb-6" data-lang="menu_report">Laporan Siswa</h2>
+                     <div class="bg-white p-8 rounded-xl shadow-md">
+                         <p class="mb-4 text-gray-600">Laporan Anda akan disimpan di browser ini. Guru BK tidak dapat melihat laporan ini secara online.</p>
+                         <form id="report-form">
+                             <textarea id="report-details" placeholder="Jelaskan kejadian secara rinci..." class="w-full p-3 mb-4 border rounded-lg" rows="8" required></textarea>
+                             <button type="submit" class="w-full bg-red-600 text-white p-3 rounded-lg font-semibold hover:bg-red-700">Simpan Laporan</button>
+                         </form>
+                     </div>
+                </div>
+
+                <!-- Halaman Konseling Sebaya -->
+                <div id="peer-counseling-page" class="content-page">
+                    <h2 class="text-3xl font-bold mb-6" data-lang="menu_peer">Konseling Sebaya</h2>
+                     <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                         <i class="fas fa-user-friends text-4xl text-gray-300 mb-4"></i>
+                         <h3 class="font-semibold text-lg">Fitur Dinonaktifkan</h3>
+                         <p class="text-gray-500">Forum anonim memerlukan koneksi database online.</p>
+                     </div>
+                </div>
+
+                <!-- Halaman Admin -->
+                <div id="admin-page" class="content-page">
+                    <h2 class="text-3xl font-bold mb-6" data-lang="menu_admin">Panel Admin</h2>
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                        <i class="fas fa-shield-halved text-4xl text-gray-300 mb-4"></i>
+                        <h3 class="font-semibold text-lg">Fitur Dinonaktifkan</h3>
+                        <p class="text-gray-500">Fitur admin memerlukan akun pengguna dan database online.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal Tambah Materi -->
+    <div id="motivation-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-lg">
+            <h3 class="text-2xl font-bold mb-4">Tambah Materi Baru</h3>
+            <form id="motivation-form">
+                <input type="text" id="motivation-title" placeholder="Judul Materi" class="w-full p-3 mb-4 border rounded-lg" required>
+                <textarea id="motivation-content" placeholder="Isi materi..." class="w-full p-3 mb-4 border rounded-lg" rows="5" required></textarea>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" id="cancel-motivation-btn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400">Batal</button>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ===================================================================================
+            // HELPER UNTUK LOCAL STORAGE
+            // ===================================================================================
+            const getData = (key) => JSON.parse(localStorage.getItem(key));
+            const saveData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+            // ===================================================================================
+            // PENGELOLAAN BAHASA (i18n)
+            // ===================================================================================
+            const translations = {
+                en: { menu_dashboard: "Dashboard", menu_counselors: "Counselors", menu_chat: "Private Chat", menu_motivation: "Motivation", menu_report: "Student Report", menu_peer: "Peer Counseling", menu_admin: "Admin Panel", motivation_add_button: "Add Material" },
+                id: { menu_dashboard: "Dashboard", menu_counselors: "Guru BK", menu_chat: "Chat Privat", menu_motivation: "Materi Motivasi", menu_report: "Laporan Siswa", menu_peer: "Konseling Sebaya", menu_admin: "Panel Admin", motivation_add_button: "Tambah Materi" }
+            };
+            const languageSwitcher = document.getElementById('language-switcher');
+            const setLanguage = (lang) => {
+                document.documentElement.lang = lang;
+                localStorage.setItem('bk-connect-lang', lang);
+                languageSwitcher.value = lang;
+                document.querySelectorAll('[data-lang]').forEach(el => {
+                    const key = el.getAttribute('data-lang');
+                    if (translations[lang]?.[key]) el.textContent = translations[lang][key];
+                });
+            };
+            languageSwitcher.addEventListener('change', (e) => setLanguage(e.target.value));
+
+            // ===================================================================================
+            // NAVIGASI & UI
+            // ===================================================================================
+            const sidebarMenu = document.getElementById('sidebar-menu');
+            const contentPages = document.querySelectorAll('.content-page');
+            const menuItems = [
+                { id: 'dashboard', icon: 'fa-home', langKey: 'menu_dashboard' }, 
+                { id: 'counselors', icon: 'fa-users', langKey: 'menu_counselors' }, 
+                { id: 'chat', icon: 'fa-comments', langKey: 'menu_chat' }, 
+                { id: 'motivation', icon: 'fa-lightbulb', langKey: 'menu_motivation' }, 
+                { id: 'report', icon: 'fa-flag', langKey: 'menu_report' }, 
+                { id: 'peer-counseling', icon: 'fa-user-friends', langKey: 'menu_peer' }, 
+                { id: 'admin', icon: 'fa-shield-halved', langKey: 'menu_admin' },
+            ];
+            sidebarMenu.innerHTML = menuItems.map(item => `<li><a href="#" data-page="${item.id}-page" class="nav-link flex flex-col md:flex-row items-center p-2 md:p-3 text-gray-600 rounded-lg hover:bg-blue-50 hover:text-blue-600"><i class="fas ${item.icon} w-6 text-center"></i><span class="hidden md:inline ml-3" data-lang="${item.langKey}">${translations.id[item.langKey]}</span></a></li>`).join('');
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const showContentPage = (pageId) => {
+                contentPages.forEach(page => page.classList.toggle('active', page.id === pageId));
+                if (pageId === 'dashboard-page') {
+                    loadDashboardData();
+                } else if (pageId === 'motivation-page') {
+                    renderMotivationMaterials();
+                }
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetPageId = link.getAttribute('data-page');
+                    showContentPage(targetPageId);
+                    navLinks.forEach(l => l.classList.remove('bg-blue-100', 'text-blue-600', 'font-semibold'));
+                    link.classList.add('bg-blue-100', 'text-blue-600', 'font-semibold');
+                });
+            });
+
+            // ===================================================================================
+            // DATA GURU BK (STATIS)
+            // ===================================================================================
+            const counselors = [
+                { id: 1, name: 'Budi Santoso, S.Pd.', specialty: 'Spesialis Karir & Akademik', photo: 'https://placehold.co/100x100/3B82F6/FFFFFF?text=BS' },
+                { id: 2, name: 'Citra Lestari, M.Psi.', specialty: 'Spesialis Kesehatan Mental', photo: 'https://placehold.co/100x100/10B981/FFFFFF?text=CL' }
+            ];
+            const counselorListContainer = document.getElementById('counselor-list');
+            const counselorDetailContainer = document.getElementById('counselor-profile');
+
+            const renderCounselors = () => {
+                counselorListContainer.innerHTML = counselors.map(c => `
+                    <div class="bg-white p-5 rounded-xl shadow-md text-center">
+                        <img src="${c.photo}" class="w-24 h-24 rounded-full mx-auto mb-4" alt="Foto ${c.name}">
+                        <h4 class="font-bold text-lg">${c.name}</h4>
+                        <p class="text-gray-500 text-sm mb-4">${c.specialty}</p>
+                        <button data-counselor-id="${c.id}" class="view-profile-btn bg-blue-500 text-white px-4 py-2 rounded-lg text-sm w-full hover:bg-blue-600">Buat Janji Temu</button>
+                    </div>
+                `).join('');
+            };
+
+            counselorListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('view-profile-btn')) {
+                    const counselorId = parseInt(e.target.dataset.counselorId);
+                    const counselor = counselors.find(c => c.id === counselorId);
+                    counselorDetailContainer.innerHTML = `
+                        <div class="flex items-center">
+                            <img src="${counselor.photo}" class="w-24 h-24 rounded-full mr-6" alt="Foto ${counselor.name}">
+                            <div>
+                                <h2 class="text-2xl font-bold">${counselor.name}</h2>
+                                <p class="text-gray-600">${counselor.specialty}</p>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('appointment-counselor-name').value = counselor.name;
+                    showContentPage('counselor-detail-page');
+                }
+            });
+            
+            document.querySelector('.back-to-counselors').addEventListener('click', () => showContentPage('counselors-page'));
+
+            // ===================================================================================
+            // FITUR: JANJI TEMU (LOCAL STORAGE)
+            // ===================================================================================
+            const appointmentForm = document.getElementById('appointment-form');
+            appointmentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const appointments = getData('bk_appointments') || [];
+                const newAppointment = {
+                    id: Date.now(),
+                    counselor: document.getElementById('appointment-counselor-name').value,
+                    date: document.getElementById('appointment-date').value,
+                    topic: document.getElementById('appointment-topic').value
+                };
+                appointments.push(newAppointment);
+                saveData('bk_appointments', appointments);
+                alert('Janji temu berhasil disimpan!');
+                appointmentForm.reset();
+                showContentPage('dashboard-page');
+            });
+
+            // ===================================================================================
+            // FITUR: LAPORAN SISWA (LOCAL STORAGE)
+            // ===================================================================================
+            const reportForm = document.getElementById('report-form');
+            reportForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const reports = getData('bk_reports') || [];
+                const newReport = {
+                    id: Date.now(),
+                    details: document.getElementById('report-details').value,
+                    date: new Date().toLocaleDateString('id-ID')
+                };
+                reports.push(newReport);
+                saveData('bk_reports', reports);
+                alert('Laporan berhasil disimpan!');
+                reportForm.reset();
+                showContentPage('dashboard-page');
+            });
+            
+            // ===================================================================================
+            // FITUR: MATERI MOTIVASI (LOCAL STORAGE)
+            // ===================================================================================
+            const motivationModal = document.getElementById('motivation-modal');
+            const motivationForm = document.getElementById('motivation-form');
+            const motivationListContainer = document.getElementById('motivation-list');
+
+            const renderMotivationMaterials = () => {
+                const materials = getData('bk_motivation') || [];
+                if (materials.length === 0) {
+                    motivationListContainer.innerHTML = `<p class="text-gray-500 text-center">Belum ada materi. Klik "Tambah Materi" untuk memulai.</p>`;
+                    return;
+                }
+                motivationListContainer.innerHTML = materials.map(m => `
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-xl mb-2">${m.title}</h4>
+                                <p class="text-sm text-gray-500 mb-3">Oleh: ${m.author} - ${m.date}</p>
+                            </div>
+                            <button data-id="${m.id}" class="delete-motivation-btn text-red-400 hover:text-red-600 text-2xl font-bold">&times;</button>
+                        </div>
+                        <p class="text-gray-700 whitespace-pre-wrap">${m.content}</p>
+                    </div>
+                `).join('');
+            };
+
+            document.getElementById('add-motivation-btn').addEventListener('click', () => motivationModal.classList.remove('hidden'));
+            document.getElementById('cancel-motivation-btn').addEventListener('click', () => motivationModal.classList.add('hidden'));
+
+            motivationForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const materials = getData('bk_motivation') || [];
+                const newMaterial = {
+                    id: Date.now(),
+                    title: document.getElementById('motivation-title').value,
+                    content: document.getElementById('motivation-content').value,
+                    author: 'Pengguna Lokal',
+                    date: new Date().toLocaleDateString('id-ID')
+                };
+                materials.unshift(newMaterial); // Add to the beginning
+                saveData('bk_motivation', materials);
+                motivationForm.reset();
+                motivationModal.classList.add('hidden');
+                renderMotivationMaterials();
+            });
+
+            motivationListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-motivation-btn')) {
+                    if (confirm('Apakah Anda yakin ingin menghapus materi ini?')) {
+                        const materialId = parseInt(e.target.dataset.id);
+                        let materials = getData('bk_motivation') || [];
+                        materials = materials.filter(m => m.id !== materialId);
+                        saveData('bk_motivation', materials);
+                        renderMotivationMaterials();
+                    }
+                }
+            });
+            
+            // ===================================================================================
+            // MEMUAT DATA DI DASHBOARD
+            // ===================================================================================
+            const loadDashboardData = () => {
+                const appointmentsContainer = document.getElementById('upcoming-appointments');
+                const reportsContainer = document.getElementById('my-reports');
+                
+                const appointments = getData('bk_appointments') || [];
+                if (appointments.length > 0) {
+                    appointmentsContainer.innerHTML = appointments.map(a => `<div class="p-2 bg-gray-50 rounded-md text-sm">${a.date}: ${a.topic} (dengan ${a.counselor})</div>`).join('');
+                } else {
+                    appointmentsContainer.innerHTML = `<p class="text-gray-500 text-sm">Belum ada janji temu.</p>`;
+                }
+
+                const reports = getData('bk_reports') || [];
+                if (reports.length > 0) {
+                    reportsContainer.innerHTML = reports.map(r => `<div class="p-2 bg-gray-50 rounded-md text-sm">Laporan tanggal ${r.date}</div>`).join('');
+                } else {
+                    reportsContainer.innerHTML = `<p class="text-gray-500 text-sm">Belum ada laporan.</p>`;
+                }
+            };
+
+            // ===================================================================================
+            // INISIALISASI APLIKASI
+            // ===================================================================================
+            document.querySelector('.nav-link[data-page="dashboard-page"]').classList.add('bg-blue-100', 'text-blue-600', 'font-semibold');
+            showContentPage('dashboard-page');
+            const savedLang = localStorage.getItem('bk-connect-lang') || 'id';
+            setLanguage(savedLang);
+            renderCounselors();
+            renderMotivationMaterials();
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>
+
